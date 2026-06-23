@@ -1,0 +1,856 @@
+{
+  "info": {
+    "name": "Tixly Backend API",
+    "description": "Complete API collection for Tixly Backend including the new missions system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "tixly-backend-api-collection",
+    "version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    }
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mission_progress_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lottery_instance_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"username\": \"testuser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('auth_token', response.token);",
+                  "    pm.collectionVariables.set('user_id', response.user.id);",
+                  "    console.log('Auth token set:', response.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Missions System",
+      "item": [
+        {
+          "name": "Get User Missions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/missions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Daily Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/missions/daily-stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "daily-stats"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Mission Progress - Watch Ad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"WATCH_ADS\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/progress",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "progress"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Mission Progress - Join Bronze Room",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"JOIN_ROOM\",\n  \"roomType\": \"bronze\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/progress",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "progress"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Mission Progress - Join Silver Room",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"JOIN_ROOM\",\n  \"roomType\": \"silver\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/progress",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "progress"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Mission Progress - Invite Friend",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"INVITE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/progress",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "progress"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Claim Mission Reward",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"missionProgressId\": \"{{mission_progress_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/claim",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "claim"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tickets & Ads",
+      "item": [
+        {
+          "name": "Watch Ad (Auto Mission Progress)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/tickets/watch",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets", "watch"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Tickets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/tickets",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Ad Missions (Legacy)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ads/missions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ads", "missions"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lottery System",
+      "item": [
+        {
+          "name": "Get Available Lotteries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.length > 0) {",
+                  "        pm.collectionVariables.set('lottery_instance_id', response[0].id);",
+                  "        console.log('Lottery instance ID set:', response[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lottery",
+              "host": ["{{base_url}}"],
+              "path": ["api", "lottery"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enter Lottery (Auto Mission Progress)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lottery/{{lottery_instance_id}}/enter",
+              "host": ["{{base_url}}"],
+              "path": ["api", "lottery", "{{lottery_instance_id}}", "enter"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recent Winners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lottery/winners",
+              "host": ["{{base_url}}"],
+              "path": ["api", "lottery", "winners"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Lottery Participants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/lottery/{{lottery_instance_id}}/participants",
+              "host": ["{{base_url}}"],
+              "path": ["api", "lottery", "{{lottery_instance_id}}", "participants"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Leaderboard System",
+      "item": [
+        {
+          "name": "Get Leaderboard - All Time",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard?period=all-time&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "all-time"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Leaderboard - Weekly",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard?period=weekly&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "weekly"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Leaderboard - Daily",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard?period=daily&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "daily"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Leaderboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard", "stats"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Top Ad Watchers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard/top/ads?period=all-time",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard", "top", "ads"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "all-time"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Top Ticket Spenders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard/top/tickets?period=weekly",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard", "top", "tickets"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "weekly"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Top Gem Earners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/leaderboard/top/gems?period=all-time",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaderboard", "top", "gems"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "all-time"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Management",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "profile"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"adminpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Testing Workflows",
+      "item": [
+        {
+          "name": "Complete Mission Testing Flow",
+          "item": [
+            {
+              "name": "1. Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "    pm.collectionVariables.set('auth_token', response.token);",
+                      "    pm.collectionVariables.set('user_id', response.user.id);",
+                      "    console.log('✅ Login successful');",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              }
+            },
+            {
+              "name": "2. Get Initial Missions",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "    console.log('✅ Initial missions loaded');",
+                      "    console.log('Continuous Ad Missions:', response.continuous.adWatching.length);",
+                      "    console.log('Continuous Room Missions:', response.continuous.roomEntry.length);",
+                      "    console.log('Daily Missions:', response.daily.length);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/missions",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "missions"]
+                }
+              }
+            },
+            {
+              "name": "3. Watch Ads (x5)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "console.log('📺 Ad watched - mission progress updated automatically');"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/tickets/watch",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "tickets", "watch"]
+                }
+              }
+            },
+            {
+              "name": "4. Check Mission Progress",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "    console.log('📊 Mission Progress Update:');",
+                      "    response.continuous.adWatching.forEach(mission => {",
+                      "        console.log(`${mission.title}: ${mission.progress}/${mission.target} ${mission.completed ? '✅' : '⏳'}`);",
+                      "        if (mission.completed && !mission.claimed) {",
+                      "            pm.collectionVariables.set('mission_progress_id', mission.id);",
+                      "        }",
+                      "    });",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/missions",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "missions"]
+                }
+              }
+            },
+            {
+              "name": "5. Claim Completed Mission",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const response = pm.response.json();",
+                      "    console.log('🎁 Mission reward claimed!');",
+                      "    console.log(`Tickets: ${response.rewardTickets}, Gems: ${response.rewardGems}`);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"missionProgressId\": \"{{mission_progress_id}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/missions/claim",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "missions", "claim"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

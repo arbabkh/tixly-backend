@@ -1,0 +1,965 @@
+{
+	"info": {
+		"_postman_id": "tixly-api-2025",
+		"name": "Tixly API - Ticket & Gift Card System",
+		"description": "Complete API collection for Tixly backend with ticket-based gift card system. Updated October 9, 2025.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3001/api",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.accessToken) {",
+									"        pm.collectionVariables.set('accessToken', response.accessToken);",
+									"        pm.collectionVariables.set('refreshToken', response.refreshToken);",
+									"        pm.collectionVariables.set('userId', response.user.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Password123!\",\n  \"username\": \"testuser\",\n  \"sendEmailVerification\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						},
+						"description": "Register a new user. User receives 2 starter tickets."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('accessToken', response.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', response.refreshToken);",
+									"    pm.collectionVariables.set('userId', response.user.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"emailOrUsername\": \"user@example.com\",\n  \"password\": \"Password123!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Login with email/username and password. Updates streak automatically."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Email OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/verify-email-otp",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "verify-email-otp"]
+						},
+						"description": "Verify email with OTP. Returns 200 with either 'message' (success) or 'error' (failure) key."
+					},
+					"response": []
+				},
+				{
+					"name": "Resend Verification Email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/resend-verification-email",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "resend-verification-email"]
+						},
+						"description": "Resend verification email with new OTP."
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/refresh-token",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "refresh-token"]
+						},
+						"description": "Get new access token using refresh token."
+					},
+					"response": []
+				},
+				{
+					"name": "Google Sign In",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idToken\": \"google-id-token\",\n  \"accessToken\": \"google-access-token\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/google",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "google"]
+						},
+						"description": "Sign in with Google OAuth."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "logout"]
+						},
+						"description": "Logout user (invalidate tokens)."
+					},
+					"response": []
+				}
+			],
+			"description": "User authentication endpoints"
+		},
+		{
+			"name": "2. Tickets & Ads",
+			"item": [
+				{
+					"name": "Watch Ad (Earn Ticket)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/tickets/watch-ad",
+							"host": ["{{baseUrl}}"],
+							"path": ["tickets", "watch-ad"]
+						},
+						"description": "User watches an ad and earns 1 ticket. Auto-updates mission progress and checks badge progress."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Tickets",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/tickets",
+							"host": ["{{baseUrl}}"],
+							"path": ["tickets"]
+						},
+						"description": "Get all user tickets with details."
+					},
+					"response": []
+				}
+			],
+			"description": "Ad watching and ticket earning"
+		},
+		{
+			"name": "3. Gift Card Packages",
+			"item": [
+				{
+					"name": "Get All Packages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/packages",
+							"host": ["{{baseUrl}}"],
+							"path": ["packages"]
+						},
+						"description": "Get all available gift card packages with availability counts. Public endpoint."
+					},
+					"response": []
+				},
+				{
+					"name": "Claim Package",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"deviceId\": \"device-123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/packages/:packageId/claim",
+							"host": ["{{baseUrl}}"],
+							"path": ["packages", ":packageId", "claim"],
+							"variable": [
+								{
+									"key": "packageId",
+									"value": "package-id-here"
+								}
+							]
+						},
+						"description": "Claim a package by spending tickets. Returns encrypted gift card code/PIN/URL."
+					},
+					"response": []
+				}
+			],
+			"description": "Gift card package management"
+		},
+		{
+			"name": "4. Gift Cards",
+			"item": [
+				{
+					"name": "Get Claimed Cards",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gift-cards/claimed",
+							"host": ["{{baseUrl}}"],
+							"path": ["gift-cards", "claimed"]
+						},
+						"description": "Get user's claimed (unredeemed) gift cards with decrypted codes/PINs/URLs."
+					},
+					"response": []
+				},
+				{
+					"name": "Redeem Gift Card",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"deviceId\": \"device-123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gift-cards/:giftCardId/redeem",
+							"host": ["{{baseUrl}}"],
+							"path": ["gift-cards", ":giftCardId", "redeem"],
+							"variable": [
+								{
+									"key": "giftCardId",
+									"value": "gift-card-id-here"
+								}
+							]
+						},
+						"description": "Mark gift card as redeemed. Checks cumulative badge progress ($5, $25, $100 total)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Redemption History",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gift-cards/history",
+							"host": ["{{baseUrl}}"],
+							"path": ["gift-cards", "history"]
+						},
+						"description": "Get user's gift card redemption history."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Gift Cards (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"packageId\": \"package-id\",\n  \"cards\": [\n    {\n      \"code\": \"GIFT-CODE-123\",\n      \"pin\": \"1234\",\n      \"url\": \"https://redeem.example.com/123\"\n    },\n    {\n      \"code\": \"GIFT-CODE-456\",\n      \"pin\": \"5678\",\n      \"url\": \"https://redeem.example.com/456\"\n    }\n  ],\n  \"batchId\": \"batch-001\",\n  \"deviceId\": \"admin-device\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/gift-cards/admin/add",
+							"host": ["{{baseUrl}}"],
+							"path": ["gift-cards", "admin", "add"]
+						},
+						"description": "Admin: Bulk add gift cards to a package with encryption."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Statistics (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/gift-cards/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["gift-cards", "stats"]
+						},
+						"description": "Admin: Get gift card statistics per package (available, claimed, redeemed counts)."
+					},
+					"response": []
+				}
+			],
+			"description": "Gift card claiming and redemption"
+		},
+		{
+			"name": "5. Missions",
+			"item": [
+				{
+					"name": "Get User Missions",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/missions",
+							"host": ["{{baseUrl}}"],
+							"path": ["missions"]
+						},
+						"description": "Get all user missions with progress (daily + continuous)."
+					},
+					"response": []
+				},
+				{
+					"name": "Claim Mission Reward",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"missionProgressId\": \"progress-id-here\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/missions/claim",
+							"host": ["{{baseUrl}}"],
+							"path": ["missions", "claim"]
+						},
+						"description": "Claim completed mission reward (tickets/gems)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Daily Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/missions/daily-stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["missions", "daily-stats"]
+						},
+						"description": "Get today's mission statistics (ads watched, rooms joined, etc)."
+					},
+					"response": []
+				}
+			],
+			"description": "Mission progress and rewards"
+		},
+		{
+			"name": "6. Badges",
+			"item": [
+				{
+					"name": "Get Badge Gallery",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/badges/gallery",
+							"host": ["{{baseUrl}}"],
+							"path": ["badges", "gallery"]
+						},
+						"description": "Get all badges grouped by category with user progress."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Badges",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/badges/user",
+							"host": ["{{baseUrl}}"],
+							"path": ["badges", "user"]
+						},
+						"description": "Get all user badges with progress and statistics."
+					},
+					"response": []
+				},
+				{
+					"name": "Claim Badge Reward",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/badges/:badgeId/claim",
+							"host": ["{{baseUrl}}"],
+							"path": ["badges", ":badgeId", "claim"],
+							"variable": [
+								{
+									"key": "badgeId",
+									"value": "badge-id-here"
+								}
+							]
+						},
+						"description": "Claim unlocked badge reward (tickets)."
+					},
+					"response": []
+				}
+			],
+			"description": "Badge system and rewards"
+		},
+		{
+			"name": "7. User Profile",
+			"item": [
+				{
+					"name": "Get User Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "profile"]
+						},
+						"description": "Get authenticated user's profile with stats."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"newusername\",\n  \"avatarUrl\": \"https://example.com/avatar.jpg\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "profile"]
+						},
+						"description": "Update user profile information."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Leaderboard",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/leaderboard?type=tickets&limit=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["leaderboard"],
+							"query": [
+								{
+									"key": "type",
+									"value": "tickets",
+									"description": "tickets, ads, streak"
+								},
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Get leaderboard rankings."
+					},
+					"response": []
+				}
+			],
+			"description": "User profile management"
+		},
+		{
+			"name": "8. Notifications",
+			"item": [
+				{
+					"name": "Get Notifications",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications?limit=20&unreadOnly=false",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "unreadOnly",
+									"value": "false"
+								}
+							]
+						},
+						"description": "Get user notifications (badge unlocks, mission completions, etc)."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark as Read",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notificationIds\": [\"notif-id-1\", \"notif-id-2\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/notifications/read",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "read"]
+						},
+						"description": "Mark notifications as read."
+					},
+					"response": []
+				}
+			],
+			"description": "Push notifications"
+		},
+		{
+			"name": "9. Admin",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users?page=1&limit=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["admin", "users"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Admin: Get all users with pagination."
+					},
+					"response": []
+				},
+				{
+					"name": "Ban User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"user-id-to-ban\",\n  \"reason\": \"Violation of terms\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/ban-user",
+							"host": ["{{baseUrl}}"],
+							"path": ["admin", "ban-user"]
+						},
+						"description": "Admin: Ban a user account."
+					},
+					"response": []
+				},
+				{
+					"name": "Get System Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["admin", "stats"]
+						},
+						"description": "Admin: Get overall system statistics."
+					},
+					"response": []
+				}
+			],
+			"description": "Admin management endpoints"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

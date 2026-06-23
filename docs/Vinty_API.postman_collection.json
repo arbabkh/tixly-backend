@@ -1,0 +1,1701 @@
+{
+	"info": {
+		"_postman_id": "vinty-api-collection-2025",
+		"name": "Vinty API",
+		"description": "Complete API collection for Vinty - Daily spin wheel lottery platform with jackpot system, gift cards, and user management",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "vinty-api"
+	},
+	"item": [
+		{
+			"name": "🔐 Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"username\": \"player123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						},
+						"description": "Register a new user account with email, password, and username"
+					}
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('access_token', response.accessToken);",
+									"    pm.environment.set('refresh_token', response.refreshToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login with email and password. Returns access and refresh tokens."
+					}
+				},
+				{
+					"name": "Refresh Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/refresh",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "refresh"]
+						},
+						"description": "Get new access token using refresh token"
+					}
+				},
+				{
+					"name": "Google Sign In",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idToken\": \"google_id_token_here\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/google",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "google"]
+						},
+						"description": "Sign in with Google ID token"
+					}
+				},
+				{
+					"name": "Apple Sign In",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"identityToken\": \"apple_identity_token_here\",\n  \"user\": {\n    \"name\": {\n      \"firstName\": \"John\",\n      \"lastName\": \"Doe\"\n    },\n    \"email\": \"john@example.com\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/apple",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "apple"]
+						},
+						"description": "Sign in with Apple identity token"
+					}
+				},
+				{
+					"name": "Forgot Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password"]
+						},
+						"description": "Send password reset OTP to email"
+					}
+				},
+				{
+					"name": "Verify Password Reset OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password/verify-otp",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password", "verify-otp"]
+						},
+						"description": "Verify OTP and reset password"
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"oldpassword\",\n  \"newPassword\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/change-password",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "change-password"]
+						},
+						"description": "Change password for authenticated user"
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "logout"]
+						},
+						"description": "Logout user and invalidate refresh token"
+					}
+				}
+			],
+			"description": "User authentication endpoints including registration, login, OAuth, and password management"
+		},
+		{
+			"name": "👤 User Management",
+			"item": [
+				{
+					"name": "Get User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "profile"]
+						},
+						"description": "Get current user's profile information"
+					}
+				},
+				{
+					"name": "Get Detailed Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/detailed-profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "detailed-profile"]
+						},
+						"description": "Get detailed user profile with statistics"
+					}
+				},
+				{
+					"name": "Daily Reward Check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/daily-check",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "daily-check"]
+						},
+						"description": "Check and claim daily login rewards"
+					}
+				},
+				{
+					"name": "Update Username",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"newusername\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/username",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "username"]
+						},
+						"description": "Update user's username"
+					}
+				},
+				{
+					"name": "Update Password",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"currentpass\",\n  \"newPassword\": \"newpass123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/password",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "password"]
+						},
+						"description": "Update user's password"
+					}
+				},
+				{
+					"name": "Upload Avatar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "avatar",
+									"type": "file",
+									"src": "/path/to/avatar.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/avatar",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "avatar"]
+						},
+						"description": "Upload user avatar image"
+					}
+				},
+				{
+					"name": "Get User History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/history",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "history"]
+						},
+						"description": "Get user's activity history"
+					}
+				},
+				{
+					"name": "Get Ad History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/ad-history",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "ad-history"]
+						},
+						"description": "Get user's ad viewing history"
+					}
+				},
+				{
+					"name": "Create Ad View & Reward",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"adProvider\": \"google\",\n  \"adId\": \"ad123\",\n  \"watchDuration\": 30\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/ad-view",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "ad-view"]
+						},
+						"description": "Record ad view and give rewards"
+					}
+				},
+				{
+					"name": "Gain XP",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 50\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/gain-xp",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "gain-xp"]
+						},
+						"description": "Add XP to user account"
+					}
+				}
+			],
+			"description": "User profile management, history, and account operations"
+		},
+		{
+			"name": "🔔 Notifications & Preferences",
+			"item": [
+				{
+					"name": "Get Notification Preferences",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/notification-preferences",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "notification-preferences"]
+						},
+						"description": "Get user's notification preferences"
+					}
+				},
+				{
+					"name": "Update Notification Preferences",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"emailNotificationsEnabled\": true,\n  \"pushNotificationsEnabled\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/notification-preferences",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "notification-preferences"]
+						},
+						"description": "Update both email and push notification preferences"
+					}
+				},
+				{
+					"name": "Update Email Notifications",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enabled\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/notifications/email",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "notifications", "email"]
+						},
+						"description": "Enable/disable email notifications only"
+					}
+				},
+				{
+					"name": "Update Push Notifications",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enabled\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/notifications/push",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "notifications", "push"]
+						},
+						"description": "Enable/disable push notifications only"
+					}
+				},
+				{
+					"name": "Register Device for Push",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"deviceToken\": \"firebase_device_token_here\",\n  \"deviceType\": \"MOBILE\",\n  \"deviceInfo\": {\n    \"platform\": \"iOS\",\n    \"version\": \"15.0\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/notifications/register-device",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "register-device"]
+						},
+						"description": "Register device for push notifications"
+					}
+				},
+				{
+					"name": "Unregister Device",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"deviceToken\": \"firebase_device_token_here\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/notifications/unregister-device",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "unregister-device"]
+						},
+						"description": "Unregister device from push notifications"
+					}
+				},
+				{
+					"name": "Get Notification History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/history?page=1&limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "history"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get user's notification history with pagination"
+					}
+				},
+				{
+					"name": "Mark Notification as Read",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/notification-id-here/read",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "notification-id-here", "read"]
+						},
+						"description": "Mark a specific notification as read"
+					}
+				}
+			],
+			"description": "Notification preferences and push notification management"
+		},
+		{
+			"name": "🗑️ Account Deletion (Apple Compliance)",
+			"item": [
+				{
+					"name": "Get Account Deletion Info",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/account-deletion-info",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "account-deletion-info"]
+						},
+						"description": "Get information about what will be deleted and preserved"
+					}
+				},
+				{
+					"name": "Delete User Account",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"No longer using the app\",\n  \"feedback\": \"The app was great, just moving on\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/account",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "account"]
+						},
+						"description": "Delete user account (Apple App Store requirement)"
+					}
+				}
+			],
+			"description": "Apple App Store compliant account deletion functionality"
+		},
+		{
+			"name": "🎰 Games & Jackpots",
+			"item": [
+				{
+					"name": "Daily Spin Wheel",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/games/spin-wheel",
+							"host": ["{{base_url}}"],
+							"path": ["api", "games", "spin-wheel"]
+						},
+						"description": "Spin the daily wheel for rewards (including gem jackpots)"
+					}
+				},
+				{
+					"name": "Trigger Manual Jackpot",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"special_event\",\n  \"gemAmount\": 500\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/games/trigger-jackpot",
+							"host": ["{{base_url}}"],
+							"path": ["api", "games", "trigger-jackpot"]
+						},
+						"description": "Manually trigger a jackpot for a user"
+					}
+				},
+				{
+					"name": "Get Jackpot History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/games/jackpot-history?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "games", "jackpot-history"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get user's jackpot history with pagination and stats"
+					}
+				},
+				{
+					"name": "Get Recent Jackpots (Public)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/games/recent-jackpots?limit=20",
+							"host": ["{{base_url}}"],
+							"path": ["api", "games", "recent-jackpots"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get recent jackpot winners for leaderboards (public endpoint)"
+					}
+				}
+			],
+			"description": "Daily spin wheel, jackpot system, and game mechanics"
+		},
+		{
+			"name": "🎫 Tickets & Ads",
+			"item": [
+				{
+					"name": "Get User Tickets",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tickets",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets"]
+						},
+						"description": "Get user's available tickets"
+					}
+				},
+				{
+					"name": "Watch Ad for Tickets",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"adProvider\": \"admob\",\n  \"adId\": \"ad_unit_123\",\n  \"watchDuration\": 30\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tickets/watch",
+							"host": ["{{base_url}}"],
+							"path": ["api", "tickets", "watch"]
+						},
+						"description": "Watch an ad and receive ticket rewards"
+					}
+				},
+				{
+					"name": "Get Ad Missions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/ads/missions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "ads", "missions"]
+						},
+						"description": "Get available ad watching missions"
+					}
+				}
+			],
+			"description": "Ticket management and ad watching system"
+		},
+		{
+			"name": "🏆 Lotteries",
+			"item": [
+				{
+					"name": "Get Available Lotteries",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/lottery",
+							"host": ["{{base_url}}"],
+							"path": ["api", "lottery"]
+						},
+						"description": "Get all available lottery instances"
+					}
+				},
+				{
+					"name": "Enter Lottery",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/lottery/lottery-id-here/enter",
+							"host": ["{{base_url}}"],
+							"path": ["api", "lottery", "lottery-id-here", "enter"]
+						},
+						"description": "Enter a specific lottery with tickets"
+					}
+				},
+				{
+					"name": "Get Recent Winners",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/lottery/recent-winners",
+							"host": ["{{base_url}}"],
+							"path": ["api", "lottery", "recent-winners"]
+						},
+						"description": "Get recent lottery winners"
+					}
+				},
+				{
+					"name": "Get Lottery Participants",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/lottery/lottery-id-here/participants",
+							"host": ["{{base_url}}"],
+							"path": ["api", "lottery", "lottery-id-here", "participants"]
+						},
+						"description": "Get participants of a specific lottery"
+					}
+				}
+			],
+			"description": "Lottery system with bronze, silver, gold, and platinum rooms"
+		},
+		{
+			"name": "🎯 Missions",
+			"item": [
+				{
+					"name": "Get All Missions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/missions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "missions"]
+						},
+						"description": "Get all available missions (daily, weekly, continuous)"
+					}
+				},
+				{
+					"name": "Claim Mission Reward",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"missionId\": \"mission-uuid-here\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/missions/claim",
+							"host": ["{{base_url}}"],
+							"path": ["api", "missions", "claim"]
+						},
+						"description": "Claim reward for completed mission"
+					}
+				},
+				{
+					"name": "Update Mission Progress",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"action\": \"WATCH_ADS\",\n  \"increment\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/missions/progress",
+							"host": ["{{base_url}}"],
+							"path": ["api", "missions", "progress"]
+						},
+						"description": "Update progress for mission actions"
+					}
+				},
+				{
+					"name": "Get Daily Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/missions/daily-stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "missions", "daily-stats"]
+						},
+						"description": "Get user's daily mission statistics"
+					}
+				}
+			],
+			"description": "Mission system with daily, weekly, and continuous challenges"
+		},
+		{
+			"name": "🏅 Leaderboard",
+			"item": [
+				{
+					"name": "Get Main Leaderboard",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/leaderboard?period=all-time&limit=50",
+							"host": ["{{base_url}}"],
+							"path": ["api", "leaderboard"],
+							"query": [
+								{
+									"key": "period",
+									"value": "all-time",
+									"description": "all-time, weekly, daily"
+								},
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Get main leaderboard with user rankings"
+					}
+				},
+				{
+					"name": "Get Leaderboard Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/leaderboard/stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "leaderboard", "stats"]
+						},
+						"description": "Get overall platform and user statistics"
+					}
+				},
+				{
+					"name": "Get Top Performers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/leaderboard/top?category=total&period=weekly",
+							"host": ["{{base_url}}"],
+							"path": ["api", "leaderboard", "top"],
+							"query": [
+								{
+									"key": "category",
+									"value": "total",
+									"description": "total, ads, tickets, gems"
+								},
+								{
+									"key": "period",
+									"value": "weekly",
+									"description": "all-time, weekly"
+								}
+							]
+						},
+						"description": "Get top performers by category"
+					}
+				}
+			],
+			"description": "Leaderboard system with rankings and performance tracking"
+		},
+		{
+			"name": "💳 Gift Cards",
+			"item": [
+				{
+					"name": "Get Available Gift Cards",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/available?country=US",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "available"],
+							"query": [
+								{
+									"key": "country",
+									"value": "US"
+								}
+							]
+						},
+						"description": "Get available gift cards for user's country"
+					}
+				},
+				{
+					"name": "Redeem Gift Card",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"giftCardId\": \"gift-card-uuid-here\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/redeem",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "redeem"]
+						},
+						"description": "Redeem a gift card with gems"
+					}
+				},
+				{
+					"name": "Get My Redemptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/my-redemptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "my-redemptions"]
+						},
+						"description": "Get user's gift card redemption history"
+					}
+				}
+			],
+			"description": "Ultra-secure gift card system for real money redemptions"
+		},
+		{
+			"name": "💰 Withdrawals",
+			"item": [
+				{
+					"name": "Request Withdrawal",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 100.00,\n  \"method\": \"paypal\",\n  \"paypalEmail\": \"user@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/withdrawals/request",
+							"host": ["{{base_url}}"],
+							"path": ["api", "withdrawals", "request"]
+						},
+						"description": "Request withdrawal of gems to real money"
+					}
+				},
+				{
+					"name": "Get My Withdrawals",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/withdrawals",
+							"host": ["{{base_url}}"],
+							"path": ["api", "withdrawals"]
+						},
+						"description": "Get user's withdrawal history"
+					}
+				}
+			],
+			"description": "Withdrawal system for converting gems to real money"
+		},
+		{
+			"name": "👑 Admin Panel",
+			"item": [
+				{
+					"name": "Admin Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('admin_token', response.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@vinty.com\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "login"]
+						},
+						"description": "Admin login to get admin token"
+					}
+				},
+				{
+					"name": "Get Dashboard Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "stats"]
+						},
+						"description": "Get admin dashboard statistics"
+					}
+				},
+				{
+					"name": "Get All Users",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/users",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Get all users for admin management"
+					}
+				},
+				{
+					"name": "Ban/Unban User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/users/user-id-here/ban",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "users", "user-id-here", "ban"]
+						},
+						"description": "Toggle ban status for a user"
+					}
+				},
+				{
+					"name": "Update User Balance",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 500.00\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/users/user-id-here/balance",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "users", "user-id-here", "balance"]
+						},
+						"description": "Update user's gem balance"
+					}
+				},
+				{
+					"name": "Get All Withdrawals",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/withdrawals",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "withdrawals"]
+						},
+						"description": "Get all withdrawal requests for admin review"
+					}
+				},
+				{
+					"name": "Approve Withdrawal",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/withdrawals/withdrawal-id-here/approve",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "withdrawals", "withdrawal-id-here", "approve"]
+						},
+						"description": "Approve a withdrawal request"
+					}
+				},
+				{
+					"name": "Get All Lotteries",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/lotteries",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "lotteries"]
+						},
+						"description": "Get all lottery instances for admin management"
+					}
+				},
+				{
+					"name": "Complete Lottery Draw",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/lotteries/lottery-id-here/complete",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "lotteries", "lottery-id-here", "complete"]
+						},
+						"description": "Manually complete a lottery draw and assign winners"
+					}
+				}
+			],
+			"description": "Admin panel endpoints for platform management"
+		},
+		{
+			"name": "🎁 Admin - Gift Cards",
+			"item": [
+				{
+					"name": "Create Gift Card",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Amazon Gift Card $10\",\n  \"description\": \"$10 Amazon Gift Card - US Only\",\n  \"gemCost\": 1000,\n  \"value\": 10.00,\n  \"currency\": \"USD\",\n  \"country\": \"US\",\n  \"provider\": \"Amazon\",\n  \"category\": \"Shopping\",\n  \"imageUrl\": \"https://example.com/amazon.png\",\n  \"terms\": \"Valid in US only. No expiration.\",\n  \"isActive\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/admin/create",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "admin", "create"]
+						},
+						"description": "Create a new gift card type"
+					}
+				},
+				{
+					"name": "Add Gift Card Codes",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codes\": [\n    \"AMZN-1234-5678-9012\",\n    \"AMZN-2345-6789-0123\",\n    \"AMZN-3456-7890-1234\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/admin/gift-card-id-here/codes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "admin", "gift-card-id-here", "codes"]
+						},
+						"description": "Add gift card codes to a gift card type"
+					}
+				},
+				{
+					"name": "Generate Gift Card Codes",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"count\": 100,\n  \"prefix\": \"VINTY\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/admin/gift-card-id-here/generate-codes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "admin", "gift-card-id-here", "generate-codes"]
+						},
+						"description": "Generate random gift card codes"
+					}
+				},
+				{
+					"name": "Get Gift Card Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/admin/stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "admin", "stats"]
+						},
+						"description": "Get gift card system statistics"
+					}
+				},
+				{
+					"name": "Deliver Gift Card Code",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/gift-cards/admin/deliver/redemption-id-here",
+							"host": ["{{base_url}}"],
+							"path": ["api", "gift-cards", "admin", "deliver", "redemption-id-here"]
+						},
+						"description": "Manually deliver gift card code to user"
+					}
+				}
+			],
+			"description": "Admin endpoints for managing the ultra-secure gift card system"
+		},
+		{
+			"name": "🔔 Admin - Notifications",
+			"item": [
+				{
+					"name": "Send Notification to User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"user-id-here\",\n  \"title\": \"Special Announcement!\",\n  \"body\": \"You've won a special bonus!\",\n  \"type\": \"SYSTEM_ANNOUNCEMENT\",\n  \"category\": \"promotion\",\n  \"data\": {\n    \"bonusAmount\": 100,\n    \"actionUrl\": \"/claim-bonus\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/notifications/admin/send",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "admin", "send"]
+						},
+						"description": "Send custom notification to a specific user"
+					}
+				},
+				{
+					"name": "Send Templated Notification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"user-id-here\",\n  \"templateKey\": \"LOTTERY_WIN\",\n  \"templateData\": {\n    \"amount\": 500,\n    \"lotteryName\": \"Gold Room\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/notifications/admin/send-template",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "admin", "send-template"]
+						},
+						"description": "Send notification using predefined template"
+					}
+				},
+				{
+					"name": "Get All Notification Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/notifications/admin/stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "admin", "stats"]
+						},
+						"description": "Get platform-wide notification statistics"
+					}
+				},
+				{
+					"name": "Test Notification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"user-id-here\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/notifications/admin/test",
+							"host": ["{{base_url}}"],
+							"path": ["api", "notifications", "admin", "test"]
+						},
+						"description": "Send test notification to verify setup"
+					}
+				}
+			],
+			"description": "Admin notification management endpoints"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Auto-refresh token if expired",
+					"const token = pm.environment.get('access_token');",
+					"if (token) {",
+					"    try {",
+					"        const payload = JSON.parse(atob(token.split('.')[1]));",
+					"        const exp = payload.exp * 1000;",
+					"        const now = Date.now();",
+					"        ",
+					"        if (now >= exp - 60000) { // Refresh 1 minute before expiry",
+					"            console.log('Token expiring soon, refreshing...');",
+					"            // This would trigger a refresh in a real implementation",
+					"        }",
+					"    } catch (e) {",
+					"        console.log('Could not parse token');",
+					"    }",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3001",
+			"type": "string"
+		}
+	]
+}

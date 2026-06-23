@@ -1,0 +1,1035 @@
+{
+  "info": {
+    "_postman_id": "tixly-complete-api-2025",
+    "name": "Tixly Complete API Collection",
+    "description": "Complete API collection for Tixly Backend - All endpoints including Auth, Games, Missions, Badges, Invites, Tickets, Gift Cards, Users, Admin, Lotteries, Leaderboard, Notifications, Packages, and Withdrawals. Updated October 21, 2025.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"user@example.com\", \"password\": \"password123\", \"username\": \"john_doe\", \"inviteCode\": \"AC242F\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"]}
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"user@example.com\", \"password\": \"password123\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"]}
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"refreshToken\": \"{{refresh_token}}\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/refresh", "host": ["{{base_url}}"], "path": ["api", "auth", "refresh"]}
+          }
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"user@example.com\", \"otp\": \"123456\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/verify-email-otp", "host": ["{{base_url}}"], "path": ["api", "auth", "verify-email-otp"]}
+          }
+        },
+        {
+          "name": "Resend Verification Email",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"user@example.com\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/resend-verification-email", "host": ["{{base_url}}"], "path": ["api", "auth", "resend-verification-email"]}
+          }
+        },
+        {
+          "name": "Google Sign In",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"idToken\": \"google_id_token_here\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/google", "host": ["{{base_url}}"], "path": ["api", "auth", "google"]}
+          }
+        },
+        {
+          "name": "Apple Sign In",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"identityToken\": \"apple_identity_token_here\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/apple", "host": ["{{base_url}}"], "path": ["api", "auth", "apple"]}
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"user@example.com\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/forgot-password", "host": ["{{base_url}}"], "path": ["api", "auth", "forgot-password"]}
+          }
+        },
+        {
+          "name": "Verify Password Reset OTP",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"user@example.com\", \"otp\": \"123456\", \"newPassword\": \"newpassword123\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/forgot-password/verify-otp", "host": ["{{base_url}}"], "path": ["api", "auth", "forgot-password", "verify-otp"]}
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"oldPassword\": \"password123\", \"newPassword\": \"newpassword123\"}"},
+            "url": {"raw": "{{base_url}}/api/auth/change-password", "host": ["{{base_url}}"], "path": ["api", "auth", "change-password"]}
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/auth/logout", "host": ["{{base_url}}"], "path": ["api", "auth", "logout"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 User Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/profile", "host": ["{{base_url}}"], "path": ["api", "user", "profile"]}
+          }
+        },
+        {
+          "name": "Get Detailed Profile",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/detailed-profile", "host": ["{{base_url}}"], "path": ["api", "user", "detailed-profile"]}
+          }
+        },
+        {
+          "name": "Check Daily Reward",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/daily-check", "host": ["{{base_url}}"], "path": ["api", "user", "daily-check"]}
+          }
+        },
+        {
+          "name": "Get User History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/history", "host": ["{{base_url}}"], "path": ["api", "user", "history"]}
+          }
+        },
+        {
+          "name": "Get Ad History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/ad-history", "host": ["{{base_url}}"], "path": ["api", "user", "ad-history"]}
+          }
+        },
+        {
+          "name": "Get Lottery History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/lottery-history", "host": ["{{base_url}}"], "path": ["api", "user", "lottery-history"]}
+          }
+        },
+        {
+          "name": "Get Reward History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/reward-history", "host": ["{{base_url}}"], "path": ["api", "user", "reward-history"]}
+          }
+        },
+        {
+          "name": "Create Ad View and Reward",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"adId\": \"ad123\"}"},
+            "url": {"raw": "{{base_url}}/api/user/ad-view", "host": ["{{base_url}}"], "path": ["api", "user", "ad-view"]}
+          }
+        },
+        {
+          "name": "Gain XP",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"xp\": 100}"},
+            "url": {"raw": "{{base_url}}/api/user/gain-xp", "host": ["{{base_url}}"], "path": ["api", "user", "gain-xp"]}
+          }
+        },
+        {
+          "name": "Update Username",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"username\": \"new_username\"}"},
+            "url": {"raw": "{{base_url}}/api/user/username", "host": ["{{base_url}}"], "path": ["api", "user", "username"]}
+          }
+        },
+        {
+          "name": "Update Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"oldPassword\": \"password123\", \"newPassword\": \"newpassword123\"}"},
+            "url": {"raw": "{{base_url}}/api/user/password", "host": ["{{base_url}}"], "path": ["api", "user", "password"]}
+          }
+        },
+        {
+          "name": "Update Avatar",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "formdata", "formdata": [{"key": "avatar", "type": "file", "src": ""}]},
+            "url": {"raw": "{{base_url}}/api/user/avatar", "host": ["{{base_url}}"], "path": ["api", "user", "avatar"]}
+          }
+        },
+        {
+          "name": "Get Notification Preferences",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/notification-preferences", "host": ["{{base_url}}"], "path": ["api", "user", "notification-preferences"]}
+          }
+        },
+        {
+          "name": "Update Notification Preferences",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"emailNotifications\": true, \"pushNotifications\": true}"},
+            "url": {"raw": "{{base_url}}/api/user/notification-preferences", "host": ["{{base_url}}"], "path": ["api", "user", "notification-preferences"]}
+          }
+        },
+        {
+          "name": "Update Email Notifications",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"enabled\": true}"},
+            "url": {"raw": "{{base_url}}/api/user/notifications/email", "host": ["{{base_url}}"], "path": ["api", "user", "notifications", "email"]}
+          }
+        },
+        {
+          "name": "Update Push Notifications",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"enabled\": true}"},
+            "url": {"raw": "{{base_url}}/api/user/notifications/push", "host": ["{{base_url}}"], "path": ["api", "user", "notifications", "push"]}
+          }
+        },
+        {
+          "name": "Get Account Deletion Info",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/account-deletion-info", "host": ["{{base_url}}"], "path": ["api", "user", "account-deletion-info"]}
+          }
+        },
+        {
+          "name": "Delete User Account",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/account", "host": ["{{base_url}}"], "path": ["api", "user", "account"]}
+          }
+        },
+        {
+          "name": "Get Ticket Conversion Info",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/user/ticket-conversion-info", "host": ["{{base_url}}"], "path": ["api", "user", "ticket-conversion-info"]}
+          }
+        },
+        {
+          "name": "Convert Tickets to Gems",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"tickets\": 100}"},
+            "url": {"raw": "{{base_url}}/api/user/convert-tickets", "host": ["{{base_url}}"], "path": ["api", "user", "convert-tickets"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎮 Games & Jackpot",
+      "item": [
+        {
+          "name": "Spin Wheel",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/games/spin-wheel", "host": ["{{base_url}}"], "path": ["api", "games", "spin-wheel"]}
+          }
+        },
+        {
+          "name": "Submit Spin Result",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"column1\": \"gem\", \"column2\": \"gem\", \"column3\": \"gem\"}"},
+            "url": {"raw": "{{base_url}}/api/games/spin-result", "host": ["{{base_url}}"], "path": ["api", "games", "spin-result"]}
+          }
+        },
+        {
+          "name": "Get Spin Status",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/games/spin-status", "host": ["{{base_url}}"], "path": ["api", "games", "spin-status"]}
+          }
+        },
+        {
+          "name": "Get Spin History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/games/spin-history", "host": ["{{base_url}}"], "path": ["api", "games", "spin-history"]}
+          }
+        },
+        {
+          "name": "Trigger Jackpot",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/games/trigger-jackpot", "host": ["{{base_url}}"], "path": ["api", "games", "trigger-jackpot"]}
+          }
+        },
+        {
+          "name": "Get Jackpot History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/games/jackpot-history", "host": ["{{base_url}}"], "path": ["api", "games", "jackpot-history"]}
+          }
+        },
+        {
+          "name": "Get Recent Jackpots (Public)",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/games/recent-jackpots", "host": ["{{base_url}}"], "path": ["api", "games", "recent-jackpots"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎯 Missions",
+      "item": [
+        {
+          "name": "Get All Missions",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/missions", "host": ["{{base_url}}"], "path": ["api", "missions"]}
+          }
+        },
+        {
+          "name": "Claim Mission Reward",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"missionProgressId\": \"progress123\"}"},
+            "url": {"raw": "{{base_url}}/api/missions/claim", "host": ["{{base_url}}"], "path": ["api", "missions", "claim"]}
+          }
+        },
+        {
+          "name": "Update Mission Progress",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"action\": \"WATCH_ADS\"}"},
+            "url": {"raw": "{{base_url}}/api/missions/progress", "host": ["{{base_url}}"], "path": ["api", "missions", "progress"]}
+          }
+        },
+        {
+          "name": "Get Daily Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/missions/daily-stats", "host": ["{{base_url}}"], "path": ["api", "missions", "daily-stats"]}
+          }
+        },
+        {
+          "name": "Get Badge Progress",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/missions/badge-progress", "host": ["{{base_url}}"], "path": ["api", "missions", "badge-progress"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏆 Badges",
+      "item": [
+        {
+          "name": "Get Badge Gallery",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/badges/gallery", "host": ["{{base_url}}"], "path": ["api", "badges", "gallery"]}
+          }
+        },
+        {
+          "name": "Get User Badges",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/badges/user", "host": ["{{base_url}}"], "path": ["api", "badges", "user"]}
+          }
+        },
+        {
+          "name": "Get Badge Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/badges/stats", "host": ["{{base_url}}"], "path": ["api", "badges", "stats"]}
+          }
+        },
+        {
+          "name": "Check Badge Progress",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/badges/check-progress", "host": ["{{base_url}}"], "path": ["api", "badges", "check-progress"]}
+          }
+        },
+        {
+          "name": "Get Badge Details",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/badges/{{badge_id}}", "host": ["{{base_url}}"], "path": ["api", "badges", "{{badge_id}}"]}
+          }
+        },
+        {
+          "name": "Claim Badge Reward",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/badges/{{badge_id}}/claim", "host": ["{{base_url}}"], "path": ["api", "badges", "{{badge_id}}", "claim"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Invites & Referrals",
+      "item": [
+        {
+          "name": "Generate Invite Code",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/invites/generate-code", "host": ["{{base_url}}"], "path": ["api", "invites", "generate-code"]}
+          }
+        },
+        {
+          "name": "Get My Invite Code",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/invites/my-code", "host": ["{{base_url}}"], "path": ["api", "invites", "my-code"]}
+          }
+        },
+        {
+          "name": "Get Referral Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/invites/stats", "host": ["{{base_url}}"], "path": ["api", "invites", "stats"]}
+          }
+        },
+        {
+          "name": "Get Referral List",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/invites/referrals", "host": ["{{base_url}}"], "path": ["api", "invites", "referrals"]}
+          }
+        },
+        {
+          "name": "Validate Invite Code (Public)",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/invites/validate/AC242F", "host": ["{{base_url}}"], "path": ["api", "invites", "validate", "AC242F"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎫 Tickets",
+      "item": [
+        {
+          "name": "Watch Ad",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"adId\": \"ad123\"}"},
+            "url": {"raw": "{{base_url}}/api/tickets/watch", "host": ["{{base_url}}"], "path": ["api", "tickets", "watch"]}
+          }
+        },
+        {
+          "name": "Get Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/tickets", "host": ["{{base_url}}"], "path": ["api", "tickets"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎁 Gift Cards",
+      "item": [
+        {
+          "name": "Get Claimed Gift Cards",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/gift-cards/claimed", "host": ["{{base_url}}"], "path": ["api", "gift-cards", "claimed"]}
+          }
+        },
+        {
+          "name": "Redeem Gift Card",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"code\": \"GIFTCARD123\"}"},
+            "url": {"raw": "{{base_url}}/api/gift-cards/{{gift_card_id}}/redeem", "host": ["{{base_url}}"], "path": ["api", "gift-cards", "{{gift_card_id}}", "redeem"]}
+          }
+        },
+        {
+          "name": "Get Redemption History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/gift-cards/history", "host": ["{{base_url}}"], "path": ["api", "gift-cards", "history"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "📢 Ads",
+      "item": [
+        {
+          "name": "Get Ad Missions",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/ads/missions", "host": ["{{base_url}}"], "path": ["api", "ads", "missions"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎰 Lotteries",
+      "item": [
+        {
+          "name": "Get Available Lotteries",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/lottery", "host": ["{{base_url}}"], "path": ["api", "lottery"]}
+          }
+        },
+        {
+          "name": "Enter Lottery",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/lottery/{{lottery_id}}/enter", "host": ["{{base_url}}"], "path": ["api", "lottery", "{{lottery_id}}", "enter"]}
+          }
+        },
+        {
+          "name": "Get Recent Winners",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/lottery/recent-winners", "host": ["{{base_url}}"], "path": ["api", "lottery", "recent-winners"]}
+          }
+        },
+        {
+          "name": "Get Lottery Participants",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/lottery/{{lottery_id}}/participants", "host": ["{{base_url}}"], "path": ["api", "lottery", "{{lottery_id}}", "participants"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏅 Leaderboard",
+      "item": [
+        {
+          "name": "Get Leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/leaderboard?period=all-time&limit=50", "host": ["{{base_url}}"], "path": ["api", "leaderboard"], "query": [{"key": "period", "value": "all-time"}, {"key": "limit", "value": "50"}]}
+          }
+        },
+        {
+          "name": "Get Leaderboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/leaderboard/stats", "host": ["{{base_url}}"], "path": ["api", "leaderboard", "stats"]}
+          }
+        },
+        {
+          "name": "Get Top Performers",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/leaderboard/top", "host": ["{{base_url}}"], "path": ["api", "leaderboard", "top"]}
+          }
+        },
+        {
+          "name": "Get Top Performers by Category",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/leaderboard/top/total", "host": ["{{base_url}}"], "path": ["api", "leaderboard", "top", "total"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Packages",
+      "item": [
+        {
+          "name": "Get All Packages",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{base_url}}/api/packages", "host": ["{{base_url}}"], "path": ["api", "packages"]}
+          }
+        },
+        {
+          "name": "Claim Package",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/packages/{{package_id}}/claim", "host": ["{{base_url}}"], "path": ["api", "packages", "{{package_id}}", "claim"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Withdrawals",
+      "item": [
+        {
+          "name": "Request Withdrawal",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"amount\": 1000, \"method\": \"bank_transfer\"}"},
+            "url": {"raw": "{{base_url}}/api/withdrawals/request", "host": ["{{base_url}}"], "path": ["api", "withdrawals", "request"]}
+          }
+        },
+        {
+          "name": "Get Withdrawals",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/withdrawals", "host": ["{{base_url}}"], "path": ["api", "withdrawals"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {
+          "name": "Register Device",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"deviceToken\": \"fcm_token_here\", \"platform\": \"ios\"}"},
+            "url": {"raw": "{{base_url}}/api/notifications/register-device", "host": ["{{base_url}}"], "path": ["api", "notifications", "register-device"]}
+          }
+        },
+        {
+          "name": "Unregister Device",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"deviceToken\": \"fcm_token_here\"}"},
+            "url": {"raw": "{{base_url}}/api/notifications/unregister-device", "host": ["{{base_url}}"], "path": ["api", "notifications", "unregister-device"]}
+          }
+        },
+        {
+          "name": "Get Notification History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/notifications/history", "host": ["{{base_url}}"], "path": ["api", "notifications", "history"]}
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/notifications/{{notification_id}}/read", "host": ["{{base_url}}"], "path": ["api", "notifications", "{{notification_id}}", "read"]}
+          }
+        },
+        {
+          "name": "Mark Notification as Clicked",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/notifications/{{notification_id}}/clicked", "host": ["{{base_url}}"], "path": ["api", "notifications", "{{notification_id}}", "clicked"]}
+          }
+        },
+        {
+          "name": "Get Notification Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{auth_token}}"}],
+            "url": {"raw": "{{base_url}}/api/notifications/stats", "host": ["{{base_url}}"], "path": ["api", "notifications", "stats"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 Admin",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"admin@example.com\", \"password\": \"admin_password\"}"},
+            "url": {"raw": "{{base_url}}/api/admin/login", "host": ["{{base_url}}"], "path": ["api", "admin", "login"]}
+          }
+        },
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/stats", "host": ["{{base_url}}"], "path": ["api", "admin", "stats"]}
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/users", "host": ["{{base_url}}"], "path": ["api", "admin", "users"]}
+          }
+        },
+        {
+          "name": "Get User Details",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/users/{{user_id}}/details", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{user_id}}", "details"]}
+          }
+        },
+        {
+          "name": "Ban User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/users/{{user_id}}/ban", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{user_id}}", "ban"]}
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/users/{{user_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{user_id}}"]}
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"newuser@example.com\", \"password\": \"password123\", \"username\": \"newuser\"}"},
+            "url": {"raw": "{{base_url}}/api/admin/users", "host": ["{{base_url}}"], "path": ["api", "admin", "users"]}
+          }
+        },
+        {
+          "name": "Update User Balance",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"tickets\": 1000, \"gems\": 500}"},
+            "url": {"raw": "{{base_url}}/api/admin/users/{{user_id}}/balance", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{user_id}}", "balance"]}
+          }
+        },
+        {
+          "name": "Get All Withdrawals",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/withdrawals", "host": ["{{base_url}}"], "path": ["api", "admin", "withdrawals"]}
+          }
+        },
+        {
+          "name": "Approve Withdrawal",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/withdrawals/{{withdrawal_id}}/approve", "host": ["{{base_url}}"], "path": ["api", "admin", "withdrawals", "{{withdrawal_id}}", "approve"]}
+          }
+        },
+        {
+          "name": "Reject Withdrawal",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/withdrawals/{{withdrawal_id}}/reject", "host": ["{{base_url}}"], "path": ["api", "admin", "withdrawals", "{{withdrawal_id}}", "reject"]}
+          }
+        },
+        {
+          "name": "Mark Withdrawal as Paid",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/withdrawals/{{withdrawal_id}}/paid", "host": ["{{base_url}}"], "path": ["api", "admin", "withdrawals", "{{withdrawal_id}}", "paid"]}
+          }
+        },
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/settings", "host": ["{{base_url}}"], "path": ["api", "admin", "settings"]}
+          }
+        },
+        {
+          "name": "Update Setting",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"key\": \"setting_key\", \"value\": \"setting_value\"}"},
+            "url": {"raw": "{{base_url}}/api/admin/settings", "host": ["{{base_url}}"], "path": ["api", "admin", "settings"]}
+          }
+        },
+        {
+          "name": "Get All Lotteries",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/lotteries", "host": ["{{base_url}}"], "path": ["api", "admin", "lotteries"]}
+          }
+        },
+        {
+          "name": "Complete Lottery",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/lotteries/{{lottery_id}}/complete", "host": ["{{base_url}}"], "path": ["api", "admin", "lotteries", "{{lottery_id}}", "complete"]}
+          }
+        },
+        {
+          "name": "Cancel Lottery",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/lotteries/{{lottery_id}}/cancel", "host": ["{{base_url}}"], "path": ["api", "admin", "lotteries", "{{lottery_id}}", "cancel"]}
+          }
+        },
+        {
+          "name": "Get All Badges",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/badges", "host": ["{{base_url}}"], "path": ["api", "admin", "badges"]}
+          }
+        },
+        {
+          "name": "Get All Missions",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/missions", "host": ["{{base_url}}"], "path": ["api", "admin", "missions"]}
+          }
+        },
+        {
+          "name": "Get Badges & Missions Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/badges-missions/stats", "host": ["{{base_url}}"], "path": ["api", "admin", "badges-missions", "stats"]}
+          }
+        },
+        {
+          "name": "Toggle Badge",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"isActive\": true}"},
+            "url": {"raw": "{{base_url}}/api/admin/badges/{{badge_id}}/toggle", "host": ["{{base_url}}"], "path": ["api", "admin", "badges", "{{badge_id}}", "toggle"]}
+          }
+        },
+        {
+          "name": "Toggle Mission",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"isActive\": true}"},
+            "url": {"raw": "{{base_url}}/api/admin/missions/{{mission_id}}/toggle", "host": ["{{base_url}}"], "path": ["api", "admin", "missions", "{{mission_id}}", "toggle"]}
+          }
+        },
+        {
+          "name": "Send Notification",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"userId\": \"user123\", \"title\": \"Title\", \"body\": \"Message\"}"},
+            "url": {"raw": "{{base_url}}/api/admin/notifications/send", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "send"]}
+          }
+        },
+        {
+          "name": "Broadcast Notification",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"title\": \"Title\", \"body\": \"Message\"}"},
+            "url": {"raw": "{{base_url}}/api/admin/notifications/broadcast", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "broadcast"]}
+          }
+        },
+        {
+          "name": "Get Notification History",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/notifications/history", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "history"]}
+          }
+        },
+        {
+          "name": "Get Notification Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/notifications/stats", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "stats"]}
+          }
+        },
+        {
+          "name": "Get All Packages",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/packages", "host": ["{{base_url}}"], "path": ["api", "admin", "packages"]}
+          }
+        },
+        {
+          "name": "Create Package",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"name\": \"Package Name\", \"description\": \"Description\", \"reward\": 100}"},
+            "url": {"raw": "{{base_url}}/api/admin/packages", "host": ["{{base_url}}"], "path": ["api", "admin", "packages"]}
+          }
+        },
+        {
+          "name": "Update Package",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"name\": \"Updated Name\", \"reward\": 150}"},
+            "url": {"raw": "{{base_url}}/api/admin/packages/{{package_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "packages", "{{package_id}}"]}
+          }
+        },
+        {
+          "name": "Delete Package",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/packages/{{package_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "packages", "{{package_id}}"]}
+          }
+        },
+        {
+          "name": "Get Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/audit-logs", "host": ["{{base_url}}"], "path": ["api", "admin", "audit-logs"]}
+          }
+        },
+        {
+          "name": "Get Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": {"raw": "{{base_url}}/api/admin/analytics", "host": ["{{base_url}}"], "path": ["api", "admin", "analytics"]}
+          }
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,762 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String                @id @default(uuid())
+  email               String                @unique
+  password            String
+  balance             Float                 @default(0)
+  createdAt           DateTime              @default(now())
+  isBanned            Boolean               @default(false)
+  withdrawalThreshold Float                 @default(100)
+  lastLoginAt         DateTime              @default(now())
+  streakCount         Int                   @default(0)
+  xp                  Int                   @default(0)
+  username            String                @unique
+  avatarUrl           String?
+  isVerified          Boolean               @default(false)
+  emailNotificationsEnabled Boolean           @default(true)
+  pushNotificationsEnabled  Boolean           @default(true)
+  
+  // 🎯 NEW: Badge & Mission Tracking Fields
+  totalAdsWatched             Int       @default(0)
+  totalTicketsEarned          Int       @default(0)
+  // Spin economy: tokens earned by watching ads (1 per ADS_PER_SPIN_TOKEN ads).
+  spinTokens                  Int       @default(0)
+  currentStreak               Int       @default(0)
+  longestStreak               Int       @default(0)
+  totalMissionsCompleted      Int       @default(0)
+  totalReferrals              Int       @default(0)
+  lastDailyMissionResetAt     DateTime?
+  lastWeeklyMissionResetAt    DateTime?
+  lastStreakCheckAt           DateTime  @default(now())
+  lastDailyRewardAt           DateTime?
+  
+  adBonusRewards      AdBonusReward[]
+  ads                 AdView[]
+  claimedPackages     ClaimedPackage[]
+  redeemedGiftCards   RedeemedGiftCard[]
+  entries             LotteryEntry[]
+  winners             LotteryWinner[]
+  jackpots            Jackpot[]
+  pushNotifications   PushNotification[]
+  spinHistories       SpinHistory[]
+  spinSessions        SpinSession[]
+  spinResults         SpinResult[]
+  spinQuotas          SpinQuota[]
+  tickets             Ticket[]
+  dailyStats          UserDailyStats[]
+  devices             UserDevice[]
+  userMissionProgress UserMissionProgress[]
+  userBadges          UserBadge[]
+  withdrawals         WithdrawalRequest[]
+
+  // 🎯 Invite System
+  inviteCodes         InviteCode[]        @relation("InviteCodes")
+  referralsGiven      Referral[]          @relation("Referrer")
+  referralFrom        Referral?           @relation("Referee")
+}
+
+model AdminUser {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model EmailOTP {
+  id        String   @id @default(uuid())
+  email     String
+  otp       String
+  type      OTPType
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, type])
+}
+
+model AdView {
+  id              String   @id @default(uuid())
+  userId          String
+  watchedAt       DateTime @default(now())
+  value           Float    // Estimated USD revenue for this impression
+  ticketAwarded   Boolean  @default(false)
+  adType          String   @default("STANDARD") // STANDARD | PREMIUM | SPONSORED
+  ticketsGranted  Int      @default(1)
+  sponsorshipId   String?  // Future: partner campaign id
+  user            User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, adType, watchedAt])
+  @@index([userId, watchedAt])
+  @@index([watchedAt])
+}
+
+model Ticket {
+  id              String   @id @default(uuid())
+  userId          String
+  source          String   @default("AD_WATCH") // "AD_WATCH", "MISSION", "BADGE", "REFERRAL"
+  createdAt       DateTime @default(now())
+  usedForRedemption Boolean @default(false)
+  user            User     @relation(fields: [userId], references: [id])
+  
+  @@index([userId, usedForRedemption])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([source, createdAt])
+  @@index([usedForRedemption, createdAt])
+}
+
+model LotteryEntry {
+  id         String          @id @default(uuid())
+  userId     String
+  ticketId   String
+  createdAt  DateTime        @default(now())
+  instanceId String
+  instance   LotteryInstance @relation(fields: [instanceId], references: [id])
+  user       User            @relation(fields: [userId], references: [id])
+}
+
+model LotteryWinner {
+  id         String          @id @default(uuid())
+  userId     String
+  prize      Float
+  createdAt  DateTime        @default(now())
+  instanceId String
+  instance   LotteryInstance @relation(fields: [instanceId], references: [id])
+  user       User            @relation(fields: [userId], references: [id])
+}
+
+model WithdrawalRequest {
+  id                   String    @id @default(uuid())
+  userId               String
+  amount               Float
+  status               String    @default("PENDING")
+  createdAt            DateTime  @default(now())
+  processedAt          DateTime?
+  rejectionReason      String?
+  transactionReference String?
+  user                 User      @relation(fields: [userId], references: [id])
+}
+
+model Setting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
+
+model LotteryRoom {
+  id              String            @id @default(uuid())
+  name            String            @unique
+  intervalType    String
+  intervalCount   Int
+  payoutAmount    Float
+  minTickets      Int
+  maxParticipants Int?
+  type            String
+  iconUrl         String?
+  joinCooldown    Int?
+  active          Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  themeColor      String?
+  instances       LotteryInstance[]
+}
+
+model LotteryInstance {
+  id        String          @id @default(uuid())
+  roomId    String
+  drawTime  DateTime
+  status    String          @default("SCHEDULED")
+  createdAt DateTime        @default(now())
+  entries   LotteryEntry[]
+  room      LotteryRoom     @relation(fields: [roomId], references: [id])
+  winners   LotteryWinner[]
+}
+
+model AdBonusReward {
+  id        String   @id @default(uuid())
+  userId    String
+  milestone Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AdMission {
+  id            Int @id @default(autoincrement())
+  viewsRequired Int
+  rewardTickets Int
+}
+
+model Mission {
+  id            String                @id @default(uuid())
+  title         String
+  description   String
+  type          MissionType
+  rewardTickets Int                   @default(0)
+  rewardXP      Int                   @default(0)
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  action        MissionAction
+  expiresAt     DateTime?
+  rewardGems    Int                   @default(0) // DEPRECATED: Old gem system
+  sequenceOrder Int?
+  target        Int
+  iconUrl       String?
+  badgeId       String?               // Optional: Unlocks a badge when completed
+  userProgress  UserMissionProgress[]
+
+  @@index([type, isActive])
+}
+
+model UserMissionProgress {
+  id               String    @id @default(uuid())
+  userId           String
+  missionId        String
+  progress         Int       @default(0)              // Current progress (daily for DAILY missions, current level for CONTINUOUS)
+  lifetimeProgress Int       @default(0)              // Cumulative progress for CONTINUOUS missions
+  completed        Boolean   @default(false)
+  claimed          Boolean   @default(false)
+  completedAt      DateTime?
+  claimedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+  lastResetAt      DateTime? // Track when this was last reset (for daily/weekly missions)
+  mission          Mission   @relation(fields: [missionId], references: [id])
+  user             User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, missionId])
+  @@index([userId, completed])
+}
+
+model UserDailyStats {
+  id                  String   @id @default(uuid())
+  userId              String
+  adsWatchedToday     Int      @default(0)
+  roomsJoinedToday    Int      @default(0)
+  bronzeRoomsJoined   Int      @default(0)
+  silverRoomsJoined   Int      @default(0)
+  goldRoomsJoined     Int      @default(0)
+  platinumRoomsJoined Int      @default(0)
+  date                DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+}
+
+model SpinReward {
+  id            String         @id @default(uuid())
+  label         String         @unique
+  rewardType    SpinRewardType
+  amount        Int
+  weight        Int
+  createdAt     DateTime       @default(now())
+  spinHistories SpinHistory[]
+}
+
+model SpinSession {
+  id        String   @id @default(uuid())
+  userId    String
+  result    String
+  tickets   Int      @default(0)
+  xp        Int      @default(0)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model SpinHistory {
+  id        String     @id @default(uuid())
+  userId    String
+  rewardId  String
+  createdAt DateTime   @default(now())
+  reward    SpinReward @relation(fields: [rewardId], references: [id])
+  user      User       @relation(fields: [userId], references: [id])
+}
+
+model SpinResult {
+  id          String   @id @default(uuid())
+  userId      String
+  quotaId     String?
+  column1     String   // 'play-icon', 'ticket'
+  column2     String
+  column3     String
+  rewardType  String   // 'TICKET', 'EXTRA_SPIN'
+  rewardAmount Int
+  isJackpot   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  quota       SpinQuota? @relation(fields: [quotaId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model SpinQuota {
+  id              String   @id @default(uuid())
+  userId          String
+  date            DateTime // Today's date (YYYY-MM-DD)
+  freeSpinUsed    Boolean  @default(false)
+  extraSpins      Int      @default(0)  // 0-2 (max 3 total with free)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id])
+  spinResults     SpinResult[]
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model Jackpot {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String   // 'daily_spin', 'bonus_jackpot', etc.
+  gemAmount   Int      // Amount of gems won
+  triggerType String   // 'spin_wheel', 'special_event', etc.
+  metadata    Json?    // Additional data about the jackpot
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ============================================
+// NEW SIMPLIFIED GIFT CARD SYSTEM
+// ============================================
+
+// Package definitions ($5, $10, $20, $50, $100)
+model Package {
+  id            String    @id @default(uuid())
+  packageName   String    // "$5", "$10", "$20", "$50", "$100"
+  value         Float     // 5.00, 10.00, 20.00, 50.00, 100.00
+  minTickets    Int       // Required tickets to claim this package
+  isActive      Boolean   @default(true)
+  description   String?   // Optional description
+  imageUrl      String?   // Optional package image
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  giftCards     GiftCard[]
+  claimedPackages ClaimedPackage[]
+  
+  @@unique([packageName])
+  @@index([isActive, value])
+}
+
+// Individual gift card codes
+model GiftCard {
+  id            String    @id @default(uuid())
+  package       Package   @relation(fields: [packageId], references: [id])
+  packageId     String
+  
+  // ULTRA SECURE ENCRYPTED FIELDS (AES-256)
+  encryptedCode String    // Encrypted gift card code
+  encryptedPin  String?   // Encrypted PIN (if exists)
+  encryptedUrl  String?   // Encrypted redeem URL (if exists)
+  
+  // Security metadata
+  codeHash      String    @unique // SHA-256 hash for verification
+  pinHash       String?   // SHA-256 hash of PIN
+  urlHash       String?   // SHA-256 hash of URL
+  salt          String    // Unique salt for encryption
+  iv            String    // Initialization vector
+  keyVersion    Int       @default(1) // For key rotation
+  
+  // Status tracking
+  isUsed        Boolean   @default(false)
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  expiresAt     DateTime  // 1 year from creation
+  
+  // Audit
+  createdBy     String?   // Admin who added the code
+  batchId       String?   // For bulk imports
+  
+  // Relations
+  claimedPackage ClaimedPackage?
+  redemption     RedeemedGiftCard?
+  auditLogs      GiftCardAuditLog[]
+  
+  @@index([packageId, isUsed])
+  @@index([isUsed, expiresAt])
+  @@index([batchId])
+}
+
+// When user claims a package (spends tickets)
+model ClaimedPackage {
+  id            String    @id @default(uuid())
+  user          User      @relation(fields: [userId], references: [id])
+  userId        String
+  package       Package   @relation(fields: [packageId], references: [id])
+  packageId     String
+  giftCard      GiftCard  @relation(fields: [giftCardId], references: [id])
+  giftCardId    String    @unique // One-to-one: each claim gets one gift card
+  
+  // Transaction details
+  ticketsSpent  Int       // How many tickets user spent
+  
+  // Security tracking
+  claimIP       String?   // IP address when claimed
+  userAgent     String?   // Browser/device info
+  deviceId      String?   // Device fingerprint
+  
+  // Timestamps
+  claimedAt     DateTime  @default(now())
+  expiresAt     DateTime  // When this claim expires (1 year)
+  
+  @@index([userId, claimedAt])
+  @@index([packageId])
+  @@index([claimedAt])
+  @@index([expiresAt])
+}
+
+// When user actually uses/redeems the gift card
+model RedeemedGiftCard {
+  id            String    @id @default(uuid())
+  user          User      @relation(fields: [userId], references: [id])
+  userId        String
+  giftCard      GiftCard  @relation(fields: [giftCardId], references: [id])
+  giftCardId    String    @unique // One-to-one: each redemption is for one gift card
+  
+  // Redemption details
+  redeemedIP    String?   // IP when redeemed
+  userAgent     String?   // Browser/device info
+  deviceId      String?   // Device fingerprint
+  
+  // Timestamps
+  redeemedAt    DateTime  @default(now())
+  
+  @@index([userId, redeemedAt])
+  @@index([giftCardId])
+  @@index([redeemedAt])
+}
+
+// Comprehensive audit log for all gift card operations
+model GiftCardAuditLog {
+  id            String    @id @default(uuid())
+  giftCard      GiftCard? @relation(fields: [giftCardId], references: [id])
+  giftCardId    String?
+  
+  // Action details
+  action        String    // "CREATE", "CLAIM", "REDEEM", "ACCESS", "UPDATE", "DELETE"
+  actorType     String    // "USER", "ADMIN", "SYSTEM"
+  actorId       String?   // User/Admin ID
+  
+  // Security context
+  ipAddress     String?
+  userAgent     String?
+  sessionId     String?
+  deviceId      String?
+  
+  // Event data
+  details       Json?     // Additional event details
+  success       Boolean   @default(true)
+  errorMessage  String?
+  
+  timestamp     DateTime  @default(now())
+  
+  @@index([giftCardId, timestamp])
+  @@index([actorId, timestamp])
+  @@index([action, timestamp])
+}
+
+// ============================================
+// END OF GIFT CARD SYSTEM
+// ============================================
+
+model UserDevice {
+  id            String             @id @default(uuid())
+  userId        String
+  fcmToken      String             @unique
+  deviceType    DeviceType
+  deviceId      String?
+  platform      String?
+  appVersion    String?
+  isActive      Boolean            @default(true)
+  lastUsed      DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  notifications PushNotification[]
+  user          User               @relation(fields: [userId], references: [id])
+
+  @@index([userId, isActive])
+  @@index([fcmToken])
+}
+
+model PushNotification {
+  id           String             @id @default(uuid())
+  userId       String
+  deviceId     String?
+  title        String
+  body         String
+  imageUrl     String?
+  data         Json?
+  type         NotificationType
+  category     String?
+  referenceId  String?
+  status       NotificationStatus @default(PENDING)
+  sentAt       DateTime?
+  deliveredAt  DateTime?
+  readAt       DateTime?
+  clickedAt    DateTime?
+  fcmMessageId String?
+  fcmResponse  Json?
+  errorMessage String?
+  scheduledFor DateTime?
+  expiresAt    DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  device       UserDevice?        @relation(fields: [deviceId], references: [id])
+  user         User               @relation(fields: [userId], references: [id])
+
+  @@index([userId, type, status])
+  @@index([scheduledFor])
+  @@index([status, createdAt])
+  @@index([createdAt, userId])
+}
+
+model NotificationTemplate {
+  id          String               @id @default(uuid())
+  name        String               @unique
+  type        NotificationType
+  category    String
+  title       String
+  body        String
+  imageUrl    String?
+  isActive    Boolean              @default(true)
+  priority    NotificationPriority @default(NORMAL)
+  sound       String?
+  badge       Int?
+  canSchedule Boolean              @default(false)
+  maxRetries  Int                  @default(3)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([type, category, isActive])
+}
+
+enum MissionType {
+  CONTINUOUS
+  DAILY
+  WEEKLY
+  LIFETIME
+  HIDDEN
+}
+
+enum MissionAction {
+  WATCH_ADS
+  JOIN_ROOM
+  INVITE
+  LOGIN
+  LOGIN_BEFORE_HOUR
+  COMPLETE_MISSIONS
+  REDEEM_GIFT_CARD
+  MAINTAIN_STREAK
+}
+
+enum SpinRewardType {
+  TICKET
+  XP
+  NOTHING
+  GEMS
+}
+
+enum DeviceType {
+  MOBILE
+  WEB
+  TABLET
+}
+
+enum NotificationType {
+  LOTTERY_WIN
+  LOTTERY_DRAW
+  MISSION_COMPLETE
+  MISSION_AVAILABLE
+  GIFT_CARD_DELIVERED
+  BALANCE_UPDATE
+  LEVEL_UP
+  DAILY_BONUS
+  SYSTEM_ANNOUNCEMENT
+  PROMOTIONAL
+  REMINDER
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  CLICKED
+  FAILED
+  EXPIRED
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum OTPType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+// ==========================================
+// 🎯 NEW BADGE SYSTEM
+// ==========================================
+
+enum BadgeCategory {
+  AD_ENGAGEMENT
+  TICKET_COLLECTION
+  DAILY_STREAKS
+  MISSIONS_CHALLENGES
+  SOCIAL_REFERRALS
+  GIFT_CARD_MILESTONES
+  HIDDEN_SURPRISE
+}
+
+enum BadgeTier {
+  BRONZE
+  SILVER
+  GOLD
+  SECRET
+  COSMETIC
+}
+
+model Badge {
+  id          String        @id @default(uuid())
+  name        String        @unique // e.g., "Ad Explorer"
+  description String        // e.g., "Watch 50 ads total"
+  category    BadgeCategory
+  tier        BadgeTier
+  
+  // Requirements
+  requirementType   String // e.g., "ADS_WATCHED", "TICKETS_EARNED", "STREAK_DAYS"
+  requirementValue  Int    // e.g., 50 for "Watch 50 ads"
+  
+  // Rewards
+  ticketReward      Int    @default(0)
+  specialReward     String? // e.g., "Special Frame" for cosmetic badges
+  
+  // Metadata
+  iconUrl     String?
+  isActive    Boolean  @default(true)
+  isHidden    Boolean  @default(false) // For surprise badges
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  userBadges  UserBadge[]
+  
+  @@index([category, tier])
+  @@index([requirementType])
+}
+
+model UserBadge {
+  id          String   @id @default(uuid())
+  userId      String
+  badgeId     String
+  
+  // Progress tracking
+  progress    Int      @default(0) // Current progress towards badge
+  isUnlocked  Boolean  @default(false)
+  unlockedAt  DateTime?
+  
+  // Reward tracking
+  rewardClaimed Boolean  @default(false)
+  claimedAt     DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge       Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, badgeId])
+  @@index([userId, isUnlocked])
+}
+
+// 📊 Admin Audit Log System
+model AuditLog {
+  id          String   @id @default(uuid())
+
+  // Admin who performed the action
+  adminEmail  String
+  adminId     String?  // Optional: if you want to link to Admin table
+
+  // Action details
+  action      String   // e.g., "USER_BAN", "USER_DELETE", "GIFT_CARD_ASSIGN"
+  entity      String   // e.g., "User", "GiftCard", "Package"
+  entityId    String?  // ID of the affected entity
+
+  // Additional context
+  details     Json?    // Store additional data (e.g., { userId, reason, oldValue, newValue })
+  ipAddress   String?
+  userAgent   String?
+
+  // Metadata
+  createdAt   DateTime @default(now())
+
+  @@index([adminEmail])
+  @@index([action])
+  @@index([entity])
+  @@index([createdAt])
+}
+
+// ==========================================
+// 🎯 INVITE & REFERRAL SYSTEM
+// ==========================================
+
+model InviteCode {
+  id              String   @id @default(uuid())
+  code            String   @unique  // 6-char: AC242F
+  userId          String   // Who created this code
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime // 1 year from creation
+  isActive        Boolean  @default(true)
+  usageCount      Int      @default(0)  // How many times used
+  maxUsages       Int      @default(-1) // -1 = unlimited
+
+  user            User     @relation("InviteCodes", fields: [userId], references: [id], onDelete: Cascade)
+  referrals       Referral[]
+
+  @@index([code])
+  @@index([userId])
+  @@index([isActive])
+}
+
+model Referral {
+  id              String   @id @default(uuid())
+  inviteCodeId    String
+  referrerId      String   // User who invited
+  refereeId       String   // User who was invited
+  status          String   @default("PENDING")  // PENDING, COMPLETED, EXPIRED
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+
+  inviteCode      InviteCode @relation(fields: [inviteCodeId], references: [id], onDelete: Cascade)
+  referrer        User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referee         User     @relation("Referee", fields: [refereeId], references: [id], onDelete: Cascade)
+
+  @@unique([refereeId])  // Each user can only be referred once
+  @@index([referrerId])
+  @@index([refereeId])
+  @@index([status])
+}
+
